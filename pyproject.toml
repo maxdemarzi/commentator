@@ -10,6 +10,7 @@ dependencies = [
     "anthropic>=2.18.0",
     "httpx>=0.29.0",
     "pillow>=13.0.0",
+    "jsonschema>=4.26.0",
 ]
 
 [dependency-groups]

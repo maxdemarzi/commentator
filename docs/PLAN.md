@@ -287,6 +287,8 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
 
 Validate this at every boundary between stages. Position and tag values must be slugs from pirata's tag vocabulary.
 
+Implemented: the schema is `schemas/timeline.v1.json`, with a made-up worked example in `schemas/examples/`. `timeline.check(doc, vocab)` runs the schema plus the checks it can't express (time order, overlaps, holders, pirata vocabulary, stored score equal to the engine's). `timeline.score_timeline(doc)` fills in points, score and result. Core positions are snake_case; `fine` and `detail` hold pirata kebab-case slugs. What `holder` means for each core position is defined in `timeline/positions.py`.
+
 ---
 
 ## Timeline overview

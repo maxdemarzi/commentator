@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://commentator.local/schemas/timeline.v1.json",
+  "title": "Commentator match timeline, version 1",
+  "description": "What every pipeline stage reads and writes. Times are seconds from the start of the video. Checks the schema can't express (ordering, overlaps, vocabulary, holders) live in timeline/validate.py.",
+  "type": "object",
+  "required": ["schema_version", "match", "positions", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "timeline.v1"},
+    "match": {"$ref": "#/$defs/match"},
+    "shots": {"type": "array", "items": {"$ref": "#/$defs/shot"}},
+    "positions": {"type": "array", "items": {"$ref": "#/$defs/position"}},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "score": {
+      "description": "Final score, written by the scoring engine. Derived: never hand-edited.",
+      "type": "object",
+      "required": ["A", "B"],
+      "additionalProperties": false,
+      "properties": {"A": {"$ref": "#/$defs/tally"}, "B": {"$ref": "#/$defs/tally"}}
+    },
+    "result": {
+      "type": "object",
+      "required": ["winner", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "winner": {"enum": ["A", "B", null]},
+        "method": {"enum": ["submission", "disqualification", "points", "net_points",
+                            "advantages", "fewer_penalties", "referee_decision",
+                            "referee_decision_needed", "draw"]},
+        "ended_at": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "provenance": {
+      "description": "Which stage or model produced this file, for reproducibility.",
+      "type": "object",
+      "properties": {
+        "generator": {"type": "string"},
+        "created_at": {"type": "string", "format": "date-time"},
+        "config": {"type": "object"}
+      }
+    }
+  },
+  "$defs": {
+    "athlete_id": {"enum": ["A", "B"]},
+    "time": {"type": "number", "minimum": 0},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source": {
+      "description": "Where a label came from, as kind:detail, e.g. rule:bottom->top, model:pos-hmm-v3, human:cvat, ocr:scoreboard, pirata:note.",
+      "type": "string",
+      "pattern": "^(rule|model|human|ocr|pirata|llm):.+$"
+    },
+    "match": {
+      "type": "object",
+      "required": ["source", "athletes"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"type": "string", "pattern": "^(youtube:[A-Za-z0-9_-]{11}|file:.+)$"},
+        "pirata_video_id": {"type": ["string", "null"]},
+        "duration_s": {"$ref": "#/$defs/time"},
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "event_name": {"type": ["string", "null"]},
+        "ruleset": {"enum": ["ibjjf", "adcc", "adcc_final", "sub_only", null]},
+        "athletes": {
+          "type": "object",
+          "required": ["A", "B"],
+          "additionalProperties": false,
+          "properties": {"A": {"$ref": "#/$defs/athlete"}, "B": {"$ref": "#/$defs/athlete"}}
+        }
+      }
+    },
+    "athlete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "appearance": {"type": ["string", "null"], "description": "e.g. black shorts, white gi"}
+      }
+    },
+    "shot": {
+      "type": "object",
+      "required": ["start", "end", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"$ref": "#/$defs/time"},
+        "end": {"$ref": "#/$defs/time"},
+        "kind": {"enum": ["live_wide", "live_close", "replay", "graphics", "crowd_other"]},
+        "confidence": {"$ref": "#/$defs/confidence"}
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["start", "end", "position", "holder"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"$ref": "#/$defs/time"},
+        "end": {"$ref": "#/$defs/time"},
+        "position": {"enum": ["standing", "closed_guard", "open_guard", "half_guard",
+                              "butterfly", "leg_entanglement", "side_control",
+                              "north_south", "knee_on_belly", "mount", "back_control",
+                              "turtle", "front_headlock", "scramble", "unknown"]},
+        "fine": {"oneOf": [{"$ref": "#/$defs/slug"}, {"type": "null"}],
+                 "description": "Pirata slug, e.g. single-leg-x-guard."},
+        "holder": {"oneOf": [{"$ref": "#/$defs/athlete_id"}, {"type": "null"}],
+                   "description": "The athlete in the role the position is named after. See timeline/positions.py."},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["t", "type", "actor"],
+      "additionalProperties": false,
+      "properties": {
+        "t": {"$ref": "#/$defs/time"},
+        "type": {"enum": ["takedown", "guard_pull", "sweep", "reversal", "guard_pass",
+                          "knee_on_belly", "mount", "back_control", "leg_entry",
+                          "submission_attempt", "submission", "escape", "reset",
+                          "advantage", "penalty", "disqualification", "decision"]},
+        "actor": {"$ref": "#/$defs/athlete_id",
+                  "description": "Who did it. For penalty and disqualification: who was penalised."},
+        "detail": {"oneOf": [{"$ref": "#/$defs/slug"}, {"type": "null"}],
+                   "description": "Pirata slug for the technique, e.g. knee-cut-pass, heel-hook."},
+        "held_s": {"type": ["number", "null"], "minimum": 0},
+        "ends_past_guard": {"type": "boolean"},
+        "via": {"enum": ["guard_pass", null]},
+        "hooks": {"type": "boolean"},
+        "under_submission_threat": {"type": "boolean"},
+        "serious": {"type": "boolean"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "source": {"$ref": "#/$defs/source"},
+        "points": {"type": "integer", "description": "Written by the scoring engine."},
+        "reason": {"type": "string", "description": "Written by the scoring engine."}
+      }
+    },
+    "tally": {
+      "type": "object",
+      "required": ["points", "advantages", "penalties"],
+      "additionalProperties": false,
+      "properties": {
+        "points": {"type": "integer"},
+        "advantages": {"type": "integer", "minimum": 0},
+        "penalties": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

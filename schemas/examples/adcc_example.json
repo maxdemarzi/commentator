@@ -1,0 +1,38 @@
+{
+  "schema_version": "timeline.v1",
+  "match": {
+    "source": "file:examples/made-up-match.mp4",
+    "duration_s": 600,
+    "fps": 30,
+    "event_name": "Made-up ADCC trial",
+    "ruleset": "adcc",
+    "athletes": {
+      "A": {"name": null, "appearance": "black shorts"},
+      "B": {"name": null, "appearance": "white rashguard"}
+    }
+  },
+  "shots": [
+    {"start": 0, "end": 410, "kind": "live_wide"},
+    {"start": 410, "end": 418, "kind": "replay"},
+    {"start": 418, "end": 600, "kind": "live_wide"}
+  ],
+  "positions": [
+    {"start": 0, "end": 95, "position": "standing", "holder": null, "confidence": 0.95, "source": "model:example"},
+    {"start": 95, "end": 210, "position": "open_guard", "fine": "single-leg-x-guard", "holder": "B", "confidence": 0.8, "source": "model:example"},
+    {"start": 210, "end": 330, "position": "half_guard", "fine": "z-guard", "holder": "B", "confidence": 0.7, "source": "model:example"},
+    {"start": 330, "end": 380, "position": "side_control", "holder": "A", "confidence": 0.85, "source": "model:example"},
+    {"start": 380, "end": 440, "position": "mount", "holder": "A", "confidence": 0.9, "source": "model:example"},
+    {"start": 440, "end": 455, "position": "scramble", "holder": null, "source": "model:example"},
+    {"start": 455, "end": 520, "position": "back_control", "holder": "A", "confidence": 0.88, "source": "model:example"}
+  ],
+  "events": [
+    {"t": 95, "type": "guard_pull", "actor": "B", "source": "rule:standing->guard"},
+    {"t": 330, "type": "guard_pass", "actor": "A", "detail": "knee-cut-pass", "held_s": 50, "source": "rule:guard->top"},
+    {"t": 380, "type": "mount", "actor": "A", "held_s": 60, "source": "rule:top->mount"},
+    {"t": 440, "type": "escape", "actor": "B", "source": "rule:mount->scramble"},
+    {"t": 455, "type": "back_control", "actor": "A", "held_s": 65, "hooks": true, "source": "rule:scramble->back"},
+    {"t": 500, "type": "submission_attempt", "actor": "A", "detail": "rear-naked-choke", "confidence": 0.7, "source": "model:example"},
+    {"t": 520, "type": "submission", "actor": "A", "detail": "rear-naked-choke", "confidence": 0.9, "source": "model:example"}
+  ],
+  "provenance": {"generator": "hand-written example", "created_at": "2026-12-08T00:00:00Z"}
+}
