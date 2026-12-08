@@ -135,6 +135,25 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
   - **B:** a native-video model on the re-downloaded clip.
 - Compare with Run 1 using identical metrics and confidence intervals. This takes about a day once the frames and eval harness are in place.
 
+**Results (8 Dec 2026, mode A, 841 val clips with frames, 96 videos).** All runs use the same prompt: tag vocabulary plus 10 fixed train examples (no retrieval yet), unconditioned. Value, with 95% CI for the new runs. Predictions and configs are in `out/baseline/`.
+
+| Metric | Constant | Run 1 (pirata) | Qwen3-VL-8B (local) | Qwen3-VL-30B-A3B (RunPod) | Claude Opus 5.5, medium |
+|---|---|---|---|---|---|
+| tag F1 | 0.108 | 0.190 | 0.136 | 0.136 | **0.270** (0.239–0.318) |
+| note ROUGE-L | **0.247** | 0.232 | 0.210 | 0.220 | 0.205 |
+| footage_type | 0.671 | 0.863 | 0.866 | 0.855 | **0.870** |
+| starting_position | 0.250 | 0.373 | 0.264 | 0.274 | **0.407** (0.352–0.482) |
+| outcome | **0.514** | 0.508 | 0.379 | 0.435 | 0.329 |
+| credit | **0.624** | 0.621 | 0.621 | 0.620 | 0.346 |
+| Cost / time | - | - | free, 4.3 h | $0.33, 9 min | about $13, 10 min |
+
+- **Claude is the only model to move tags and starting position clearly.** Its tag F1 is above Run 1's. Both Qwen models collapse toward a template: credit "ATTACKER" for nearly every clip and armbar everywhere. The 8B model also over-predicts mount.
+- **Outcome and credit fail for every model, and Claude scores worst.** The labels don't measure what Claude reads off the frames. Claude predicts STALLED 219 times (gold: 11) and NEITHER 422 times (gold: 41). It sees an exchange that hasn't resolved by the last frame, while pirata's notes describe how the clip's moment ended. It also predicts SUBMITTED for only 29 of 95 submissions, since a tap often falls outside the 8 sampled frames.
+- **Next on val (allowed, test stays sealed):**
+  - Give the label definitions and train base rates for outcome and credit in the prompt.
+  - Retrieve few-shot examples by tag similarity instead of using fixed examples.
+  - Try mode B (native video) on a subset.
+
 ### 1.2 Whole-match level (on the 10 dense dev matches)
 - Split the match into 30–60 s chunks, each with about 5 s overlap with the next.
 - Shot detection (PySceneDetect) removes replays and crowd shots.
