@@ -77,6 +77,11 @@ def docker_args(model: str, max_model_len: int) -> str:
     ])
 
 
+def pod_field(pod: dict, *names):
+    """The SDK's field names changed between versions (costPerHr -> cost, desiredStatus -> status)."""
+    return next((pod[n] for n in names if pod.get(n) is not None), None)
+
+
 def proxy_url(pod_id: str) -> str:
     return f"https://{pod_id}-{PORT}.proxy.runpod.net"
 
@@ -133,7 +138,7 @@ def up(args) -> dict:
             state = {"pod_id": pod["id"], "gpu": gpu_id, "cloud": cloud, "model": args.model,
                      "served_name": served_name(args.model), "image": args.image,
                      "base_url": proxy_url(pod["id"]), "api_key": vllm_key,
-                     "created_at": time.time(), "cost_per_hr": pod.get("costPerHr")}
+                     "created_at": time.time(), "cost_per_hr": pod_field(pod, "cost", "costPerHr")}
             save_state(args.name, state)
             print(f"pod {pod['id']} on {gpu_id} ({cloud}), ${state['cost_per_hr']}/h", file=sys.stderr)
             try:
@@ -161,7 +166,7 @@ def wait_ready(state: dict, timeout_s: float) -> None:
         except httpx.HTTPError as e:
             note = type(e).__name__
         pod = runpod.get_pod(state["pod_id"]) or {}
-        print(f"  waiting ({time.time() - t0:.0f} s, {note}, pod {pod.get('desiredStatus')})",
+        print(f"  waiting ({time.time() - t0:.0f} s, {note}, pod {pod_field(pod, 'status', 'desiredStatus')})",
               file=sys.stderr)
         time.sleep(30)
     raise TimeoutError(f"vLLM not ready after {timeout_s:.0f} s; check the pod's logs in the RunPod console")
@@ -180,7 +185,8 @@ def down(args) -> int:
 def status(args) -> int:
     for p in runpod.get_pods():
         if p.get("name", "").startswith("commentator-"):
-            print(f"{p['id']}  {p['name']}  {p.get('desiredStatus')}  ${p.get('costPerHr')}/h")
+            print(f"{p['id']}  {p['name']}  {pod_field(p, 'status', 'desiredStatus')}  "
+                  f"${pod_field(p, 'cost', 'costPerHr')}/h")
     return 0
 
 
