@@ -100,6 +100,8 @@ ORDER BY slug
 # Fields pirata's export-video-sft.js derives from the note text. They are
 # heuristics, not human labels, so they keep names that say so.
 SFT_FIELDS = {
+    "sft_index": "sft_index",  # row order in pirata's SFT file; its eval baselines depend on it
+    "tags": "tags_sft",  # pirata's normalised tags; the gold tags its eval scores against
     "starting_position": "starting_position_heuristic",
     "note_clean": "note_clean",
     "note_role_normalized": "note_role_normalized",
@@ -256,6 +258,8 @@ def build_clip_table(
     df["duration_seconds"] = df["end_seconds"] - df["start_seconds"]
     df["year"] = df["year"].astype("Int64")
     df["tags"] = df["tags"].map(list)
+    df["tags_sft"] = df["tags_sft"].map(list, na_action="ignore")
+    df["sft_index"] = df["sft_index"].astype("Int64")
     lead = ["clip_id", "split", "group", "youtube_id", "start_seconds", "end_seconds", "duration_seconds"]
     return df[lead + [c for c in df.columns if c not in lead]]
 
@@ -277,7 +281,9 @@ def export(pirata_dir: Path, out_dir: Path, dsn: str) -> dict:
     split = pd.DataFrame(
         [{"clip_id": r.pop("id"), **r} for s in SPLITS for r in read_jsonl(split_dir / f"{s}_clips.jsonl")]
     )
-    sft = pd.DataFrame([r for s in SPLITS for r in read_jsonl(sft_dir / f"video_sft_{s}.jsonl")])
+    sft = pd.DataFrame(
+        [{**r, "sft_index": i} for s in SPLITS for i, r in enumerate(read_jsonl(sft_dir / f"video_sft_{s}.jsonl"))]
+    )
 
     tables = fetch_tables(dsn)
     counts = verify_split(tables["clips"], split, lock)
@@ -308,8 +314,9 @@ def export(pirata_dir: Path, out_dir: Path, dsn: str) -> dict:
             "split": "pirata data/match_split_v2",
             "split_salt": lock["salt"],
             "test_lock_sha256": lock["sha256"],
-            "derived_fields": "starting_position_heuristic, note_clean and note_role_normalized come "
-            "from pirata's export-video-sft.js text heuristics, not human labels",
+            "derived_fields": "tags_sft, starting_position_heuristic, note_clean and note_role_normalized "
+            "come from pirata's export-video-sft.js text heuristics, not human labels; "
+            "sft_index is the clip's row order in that export",
         },
         "checks": [
             "TEST_LOCK sha256 matches its video list",
