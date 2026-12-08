@@ -25,6 +25,7 @@ import base64
 import collections
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -59,11 +60,17 @@ def png_data_url(webp: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+def webp_data_url(webp: bytes) -> str:
+    # Same decoded pixels as the PNG route (PNG is lossless), about 5x smaller.
+    return "data:image/webp;base64," + base64.b64encode(webp).decode()
+
+
 def request_body(clip: dict, args, system: str, schema: dict) -> dict:
+    encode = webp_data_url if args.image_format == "webp" else png_data_url
     content: list[dict] = []
     for caption, data in clip_frames(clip):
         content.append({"type": "text", "text": caption})
-        content.append({"type": "image_url", "image_url": {"url": png_data_url(data)}})
+        content.append({"type": "image_url", "image_url": {"url": encode(data)}})
     content.append({"type": "text", "text": clip_request_text(clip, args.conditioned)})
     return {
         "model": args.model,
@@ -99,6 +106,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timeout", type=float, default=600.0, help="seconds per request")
     ap.add_argument("--run-name", help="output folder under out/baseline/ (default from model)")
     ap.add_argument("--frames-tar", default=DEFAULT_TAR)
+    ap.add_argument("--image-format", choices=["png", "webp"], default="png",
+                    help="png for Ollama; webp (identical pixels, smaller) for vLLM")
+    ap.add_argument("--api-key-env", default="VLLM_API_KEY",
+                    help="environment variable holding the server's API key, sent as a bearer token if set")
     ap.add_argument("--make-ollama-model", action="store_true", help=f"create {OLLAMA_MODEL} in Ollama and exit")
     args = ap.parse_args(argv)
 
@@ -116,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "config.json").write_text(json.dumps({
         "backend": "openai-compatible", "base_url": args.base_url, "model": args.model,
         "conditioned": args.conditioned, "temperature": args.temperature, "max_tokens": args.max_tokens,
-        "frames": f"{len(FRAME_INDICES)} frames per clip, sent as PNG", "system_prompt": system, "schema": schema,
+        "frames": f"{len(FRAME_INDICES)} frames per clip, sent as {args.image_format.upper()}", "system_prompt": system, "schema": schema,
     }, indent=2), encoding="utf-8")
 
     done = done_ids(preds_path)
@@ -130,7 +141,9 @@ def main(argv: list[str] | None = None) -> int:
         with lock, path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(obj, ensure_ascii=False) + "\n")
 
-    client = httpx.Client(base_url=args.base_url, timeout=args.timeout)
+    key = os.environ.get(args.api_key_env)
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    client = httpx.Client(base_url=args.base_url, timeout=args.timeout, headers=headers)
     url = "/v1/chat/completions"
 
     def work(clip: dict) -> tuple[str, float]:
