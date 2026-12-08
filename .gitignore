@@ -1,0 +1,15 @@
+# Data and media never go in git (copyrighted footage, exported DB rows).
+data/
+*.mp4
+*.mkv
+*.webm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Secrets
+.env

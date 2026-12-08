@@ -1,0 +1,17 @@
+[project]
+name = "commentator"
+version = "0.1.0"
+description = "Watch a grappling match video and produce a position/event timeline and commentary."
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "pyarrow>=15",
+    "psycopg[binary]>=3.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
