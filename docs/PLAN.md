@@ -217,6 +217,7 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
 ### 4.2 Ruleset-pluggable scoring engine (pure, deterministic, unit-tested)
 - **IBJJF:** takedown 2, sweep 2, knee on belly 2, pass 3, mount 4, back 4. Positions must be held 3 s.
 - **ADCC:** no points in the first half of regulation, different values, negative points for pulling guard. The details have to be verified against the current ADCC rulebook.
+- Implemented in `scoring/` (rules as data in `scoring/rules.py`). Every value not yet checked against an official rulebook is listed in its ruleset's `unverified` field. ADCC values come from FloGrappling's 2024 summary; the IBJJF penalty ladder and tie-break come from the 2013 rulebook.
 - **Submission-only / EBI-style:** no points. Overtime rules handled separately.
 - Each match picks its ruleset from the event name, which pirata's title parser extracts.
 
