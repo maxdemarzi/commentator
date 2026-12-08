@@ -1,0 +1,32 @@
+  NVIDIA RTX A6000 (COMMUNITY): There are no longer any instances available with the requested specifications. Please refresh and try again.
+  NVIDIA RTX A6000 (SECURE): There are no longer any instances available with the requested specifications. Please refresh and try again.
+  NVIDIA A40 (COMMUNITY): There are no longer any instances available with the requested specifications. Please refresh and try again.
+pod avzo1buash14d9 on NVIDIA A40 (SECURE), $None/h
+  waiting (1 s, HTTP 404, pod None)
+  waiting (32 s, HTTP 404, pod None)
+  waiting (63 s, HTTP 404, pod None)
+  waiting (94 s, HTTP 404, pod None)
+  waiting (125 s, HTTP 404, pod None)
+  waiting (156 s, HTTP 404, pod None)
+  waiting (187 s, HTTP 404, pod None)
+  waiting (218 s, HTTP 404, pod None)
+  waiting (249 s, HTTP 404, pod None)
+  waiting (280 s, HTTP 404, pod None)
+  waiting (311 s, HTTP 404, pod None)
+  waiting (342 s, HTTP 404, pod None)
+  waiting (373 s, HTTP 404, pod None)
+  waiting (404 s, HTTP 404, pod None)
+  waiting (435 s, HTTP 404, pod None)
+  waiting (466 s, HTTP 502, pod None)
+  waiting (497 s, HTTP 502, pod None)
+  waiting (528 s, HTTP 502, pod None)
+  waiting (559 s, HTTP 502, pod None)
+  waiting (590 s, HTTP 502, pod None)
+vLLM ready after 621 s: https://avzo1buash14d9-8000.proxy.runpod.net
+10 clips selected (854 in val); 0 done, 10 to go -> C:\Users\maxde\Repositories\commentator\out\baseline\qwen3-vl-30b-a3b-instruct-fp8
+  1/10  {'ok': 1}  7.3s this clip, 7.5s/clip wall, eta 1 min
+  2/10  {'ok': 2}  7.3s this clip, 3.7s/clip wall, eta 0 min
+  3/10  {'ok': 3}  7.4s this clip, 2.5s/clip wall, eta 0 min
+  10/10  {'ok': 10}  2.5s this clip, 1.0s/clip wall, eta 0 min
+terminated pod avzo1buash14d9 after 0.18 h (about $0.00)
+done: {'ok': 10} in 0.2 min; predictions in C:\Users\maxde\Repositories\commentator\out\baseline\qwen3-vl-30b-a3b-instruct-fp8\preds_val.jsonl

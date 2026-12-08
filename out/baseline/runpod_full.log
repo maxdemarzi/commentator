@@ -1,0 +1,113 @@
+  NVIDIA RTX A6000 (COMMUNITY): There are no longer any instances available with the requested specifications. Please refresh and try again.
+pod vubmzwbdb3pbst on NVIDIA RTX A6000 (SECURE), $0.69/h
+  waiting (2 s, HTTP 404, pod RUNNING)
+  waiting (33 s, HTTP 404, pod RUNNING)
+  waiting (64 s, HTTP 404, pod RUNNING)
+  waiting (94 s, HTTP 404, pod RUNNING)
+  waiting (125 s, HTTP 404, pod RUNNING)
+  waiting (156 s, HTTP 404, pod RUNNING)
+  waiting (187 s, HTTP 404, pod RUNNING)
+  waiting (218 s, HTTP 404, pod RUNNING)
+  waiting (249 s, HTTP 404, pod RUNNING)
+  waiting (280 s, HTTP 404, pod RUNNING)
+  waiting (311 s, HTTP 404, pod RUNNING)
+  waiting (342 s, HTTP 404, pod RUNNING)
+  waiting (373 s, HTTP 404, pod RUNNING)
+  waiting (404 s, HTTP 404, pod RUNNING)
+  waiting (435 s, HTTP 404, pod RUNNING)
+  waiting (466 s, HTTP 502, pod RUNNING)
+  waiting (497 s, HTTP 502, pod RUNNING)
+  waiting (528 s, HTTP 502, pod RUNNING)
+  waiting (559 s, HTTP 502, pod RUNNING)
+  waiting (590 s, HTTP 502, pod RUNNING)
+vLLM ready after 621 s: https://vubmzwbdb3pbst-8000.proxy.runpod.net
+841 clips selected (854 in val); 10 done, 831 to go -> C:\Users\maxde\Repositories\commentator\out\baseline\qwen3-vl-30b-a3b-instruct-fp8
+  1/831  {'ok': 1}  6.8s this clip, 6.8s/clip wall, eta 95 min
+  2/831  {'ok': 2}  6.8s this clip, 3.4s/clip wall, eta 47 min
+  3/831  {'ok': 3}  6.8s this clip, 2.3s/clip wall, eta 32 min
+  10/831  {'ok': 10}  4.9s this clip, 1.2s/clip wall, eta 16 min
+  20/831  {'ok': 20}  4.8s this clip, 0.8s/clip wall, eta 11 min
+  30/831  {'ok': 30}  5.2s this clip, 0.7s/clip wall, eta 10 min
+  40/831  {'ok': 40}  5.0s this clip, 0.7s/clip wall, eta 9 min
+  50/831  {'ok': 50}  4.7s this clip, 0.7s/clip wall, eta 9 min
+  60/831  {'ok': 60}  4.8s this clip, 0.7s/clip wall, eta 9 min
+  70/831  {'ok': 70}  4.9s this clip, 0.7s/clip wall, eta 8 min
+  80/831  {'ok': 80}  5.2s this clip, 0.6s/clip wall, eta 8 min
+  90/831  {'ok': 90}  4.8s this clip, 0.7s/clip wall, eta 8 min
+  100/831  {'ok': 100}  5.2s this clip, 0.7s/clip wall, eta 8 min
+  110/831  {'ok': 110}  5.1s this clip, 0.6s/clip wall, eta 8 min
+  120/831  {'ok': 120}  5.2s this clip, 0.6s/clip wall, eta 8 min
+  130/831  {'ok': 130}  5.1s this clip, 0.7s/clip wall, eta 8 min
+  140/831  {'ok': 140}  4.9s this clip, 0.7s/clip wall, eta 8 min
+  150/831  {'ok': 150}  5.0s this clip, 0.6s/clip wall, eta 7 min
+  160/831  {'ok': 160}  5.0s this clip, 0.6s/clip wall, eta 7 min
+  170/831  {'ok': 170}  4.8s this clip, 0.7s/clip wall, eta 7 min
+  180/831  {'ok': 180}  5.0s this clip, 0.6s/clip wall, eta 7 min
+  190/831  {'ok': 190}  5.0s this clip, 0.6s/clip wall, eta 7 min
+  200/831  {'ok': 200}  5.2s this clip, 0.6s/clip wall, eta 7 min
+  210/831  {'ok': 210}  4.9s this clip, 0.7s/clip wall, eta 7 min
+  220/831  {'ok': 220}  5.2s this clip, 0.6s/clip wall, eta 7 min
+  230/831  {'ok': 230}  5.3s this clip, 0.6s/clip wall, eta 6 min
+  240/831  {'ok': 240}  5.2s this clip, 0.6s/clip wall, eta 6 min
+  250/831  {'ok': 250}  5.2s this clip, 0.7s/clip wall, eta 6 min
+  260/831  {'ok': 260}  5.1s this clip, 0.6s/clip wall, eta 6 min
+  270/831  {'ok': 270}  4.8s this clip, 0.6s/clip wall, eta 6 min
+  280/831  {'ok': 280}  5.1s this clip, 0.6s/clip wall, eta 6 min
+  290/831  {'ok': 290}  5.1s this clip, 0.6s/clip wall, eta 6 min
+  300/831  {'ok': 300}  4.8s this clip, 0.6s/clip wall, eta 6 min
+  310/831  {'ok': 310}  5.2s this clip, 0.6s/clip wall, eta 6 min
+  320/831  {'ok': 320}  5.2s this clip, 0.6s/clip wall, eta 5 min
+  330/831  {'ok': 330}  5.1s this clip, 0.6s/clip wall, eta 5 min
+  340/831  {'ok': 340}  4.8s this clip, 0.6s/clip wall, eta 5 min
+  350/831  {'ok': 350}  4.9s this clip, 0.6s/clip wall, eta 5 min
+  360/831  {'ok': 360}  5.1s this clip, 0.6s/clip wall, eta 5 min
+  370/831  {'ok': 370}  4.6s this clip, 0.6s/clip wall, eta 5 min
+  380/831  {'ok': 380}  4.9s this clip, 0.6s/clip wall, eta 5 min
+  390/831  {'ok': 390}  5.1s this clip, 0.6s/clip wall, eta 5 min
+  400/831  {'ok': 400}  5.0s this clip, 0.6s/clip wall, eta 5 min
+  410/831  {'ok': 410}  4.9s this clip, 0.6s/clip wall, eta 4 min
+  420/831  {'ok': 420}  5.1s this clip, 0.6s/clip wall, eta 4 min
+  430/831  {'ok': 430}  5.2s this clip, 0.6s/clip wall, eta 4 min
+  440/831  {'ok': 440}  7.1s this clip, 0.6s/clip wall, eta 4 min
+  450/831  {'ok': 450}  4.8s this clip, 0.6s/clip wall, eta 4 min
+  460/831  {'ok': 460}  4.9s this clip, 0.6s/clip wall, eta 4 min
+  470/831  {'ok': 470}  5.1s this clip, 0.6s/clip wall, eta 4 min
+  480/831  {'ok': 480}  5.1s this clip, 0.6s/clip wall, eta 4 min
+  490/831  {'ok': 490}  4.8s this clip, 0.6s/clip wall, eta 4 min
+  500/831  {'ok': 500}  5.1s this clip, 0.6s/clip wall, eta 4 min
+  510/831  {'ok': 510}  4.9s this clip, 0.6s/clip wall, eta 3 min
+  520/831  {'ok': 520}  5.2s this clip, 0.6s/clip wall, eta 3 min
+  530/831  {'ok': 530}  4.8s this clip, 0.6s/clip wall, eta 3 min
+  540/831  {'ok': 540}  5.1s this clip, 0.6s/clip wall, eta 3 min
+  550/831  {'ok': 550}  5.2s this clip, 0.6s/clip wall, eta 3 min
+  560/831  {'ok': 560}  5.3s this clip, 0.6s/clip wall, eta 3 min
+  570/831  {'ok': 570}  5.0s this clip, 0.6s/clip wall, eta 3 min
+  580/831  {'ok': 580}  4.7s this clip, 0.6s/clip wall, eta 3 min
+  590/831  {'ok': 590}  4.9s this clip, 0.6s/clip wall, eta 3 min
+  600/831  {'ok': 600}  5.1s this clip, 0.6s/clip wall, eta 2 min
+  610/831  {'ok': 610}  5.3s this clip, 0.6s/clip wall, eta 2 min
+  620/831  {'ok': 620}  5.4s this clip, 0.6s/clip wall, eta 2 min
+  630/831  {'ok': 630}  5.2s this clip, 0.6s/clip wall, eta 2 min
+  640/831  {'ok': 640}  5.3s this clip, 0.6s/clip wall, eta 2 min
+  650/831  {'ok': 650}  4.9s this clip, 0.6s/clip wall, eta 2 min
+  660/831  {'ok': 660}  5.0s this clip, 0.6s/clip wall, eta 2 min
+  670/831  {'ok': 670}  5.0s this clip, 0.6s/clip wall, eta 2 min
+  680/831  {'ok': 680}  5.1s this clip, 0.6s/clip wall, eta 2 min
+  690/831  {'ok': 690}  5.1s this clip, 0.6s/clip wall, eta 1 min
+  700/831  {'ok': 700}  4.9s this clip, 0.6s/clip wall, eta 1 min
+  710/831  {'ok': 710}  5.0s this clip, 0.6s/clip wall, eta 1 min
+  720/831  {'ok': 720}  5.2s this clip, 0.6s/clip wall, eta 1 min
+  730/831  {'ok': 730}  5.0s this clip, 0.6s/clip wall, eta 1 min
+  740/831  {'ok': 740}  5.0s this clip, 0.6s/clip wall, eta 1 min
+  750/831  {'ok': 750}  5.3s this clip, 0.6s/clip wall, eta 1 min
+  760/831  {'ok': 760}  5.5s this clip, 0.6s/clip wall, eta 1 min
+  770/831  {'ok': 770}  5.0s this clip, 0.6s/clip wall, eta 1 min
+  780/831  {'ok': 780}  4.8s this clip, 0.6s/clip wall, eta 1 min
+  790/831  {'ok': 790}  4.9s this clip, 0.6s/clip wall, eta 0 min
+  800/831  {'ok': 800}  7.8s this clip, 0.6s/clip wall, eta 0 min
+  810/831  {'ok': 810}  5.0s this clip, 0.6s/clip wall, eta 0 min
+  820/831  {'ok': 820}  5.0s this clip, 0.6s/clip wall, eta 0 min
+  830/831  {'ok': 830}  5.0s this clip, 0.6s/clip wall, eta 0 min
+  831/831  {'ok': 831}  5.1s this clip, 0.6s/clip wall, eta 0 min
+terminated pod vubmzwbdb3pbst after 0.32 h (about $0.22)
+done: {'ok': 831} in 8.7 min; predictions in C:\Users\maxde\Repositories\commentator\out\baseline\qwen3-vl-30b-a3b-instruct-fp8\preds_val.jsonl
