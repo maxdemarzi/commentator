@@ -160,12 +160,16 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
 - Process only live wide and medium shots. Close-ups get low confidence.
 - Read the scoreboard region with OCR (PaddleOCR) when one is present. See 4.4.
 
-### 2.2 Detection and athlete filtering
-- YOLO, e.g. pirata's `yolov8n.pt` as a starting point; upgrade to v11-m or l.
+### 2.2 Detection, instance masks and athlete filtering
+- YOLO, e.g. pirata's `yolov8n.pt` as a starting point; upgrade to the v11-m or l **segmentation** models (`-seg`).
+- **Instance masks are the main per-athlete representation, not boxes.** When two grapplers are tangled together, their boxes overlap almost entirely and carry little information. Masks still separate the bodies. Where YOLO masks merge the pair into one blob, refine them with SAM2, prompted by the previous frame's masks or keypoints.
+- Downstream stages (tracking, pose crops, Phase 3 features) take masks as input. Mask-derived features such as overlap area, contact boundary length and relative mask centroids are cheap position cues in their own right.
 - Pick the two athletes and drop the referee and crowd: largest overlapping pair near the centre of the mat, plus a small classifier for "athlete or not".
 
 ### 2.3 Tracking with exactly two identities
-- BoT-SORT or ByteTrack, plus appearance re-ID (OSNet embeddings and colour histograms of shorts, rash guard or gi).
+- BoT-SORT or ByteTrack, plus appearance re-ID (OSNet embeddings and colour histograms of shorts, rash guard or gi). Compute the colour histograms over each athlete's mask, not the box, so the opponent's body doesn't contaminate them.
+- Motion-only trackers (plain ByteTrack, as used in fixed-camera racket-sport systems) are not enough here. The athletes are tangled for most of a match and swap IDs constantly. Appearance plus the two-person constraint does the real work. Measure the swap rate with and without re-ID on the dev matches.
+- SAM2's video mode (mask propagation with memory) is an alternative tracker. Compare it against BoT-SORT+re-ID on ID swaps per minute.
 - Assign identities globally across the whole match with a two-person constraint. Smooth offline using look-ahead to fix ID swaps.
 - Link identities to names using the order of names in the title, plus the first wide shot. Fall back to "athlete in black shorts".
 
@@ -175,6 +179,10 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
 - 3D (4DHumans, WHAM, Multi-HMR) is an optional add-on. Keep it only if it measurably helps Phase 3.
 
 **Lesson 3 applies:** pose goes downstream as features. It is never drawn onto the frames sent to the VLM.
+
+### 2.5 Mat mapping (optional)
+- Map image coordinates to mat coordinates (a homography from the mat edges and the competition-area border), so we can detect out-of-bounds restarts and show where on the mat the action happens.
+- Fixed-camera sports compute this once. Broadcast footage pans, zooms and cuts, so here it must be re-estimated per shot (2.1), with camera motion tracked inside a shot. Only build it if a downstream consumer needs it (out-of-bounds or stalling events, heatmaps).
 
 **Exit criteria:** fewer than 1 ID swap per minute on the dev matches, acceptable keypoint accuracy (PCK) on the grappling subset, and a whole match processed offline in under 15 minutes on one GPU.
 
@@ -303,6 +311,7 @@ About 3.5–4.5 months for one engineer. The clip-level frontier-LLM comparison 
 | Weak labels are sparse and clip-level | Multiple-instance learning, LLM pseudo-labels filtered by tags, scoreboard OCR, review-UI loop |
 | ViCoS (gi, fixed camera) does not match the data (no-gi broadcast) | Use it only for pre-training; fine-tune on pirata-derived labels |
 | Most footage is broadcast | Shot and replay classifier in Phase 2.1 |
+| Entangled athletes: boxes overlap, 2D pose fails, motion trackers swap IDs | Instance masks (2.2), mask-based appearance re-ID with a two-person constraint (2.3), pose fine-tuned on entangled frames (2.4) |
 | Outcome and credit not learnable from 8 frames (Run 1) | More frames and dense temporal context; derive from the position timeline rather than predicting directly |
 | Licensing (YouTube footage, ViCoS non-commercial) | Private R&D only; licensed or self-filmed footage before any commercial use |
 
