@@ -153,6 +153,12 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
   - Outcome rose from 0.310 to 0.425 and credit from 0.275 to 0.495. The constant baseline is 0.465 and 0.545.
   - The predicted mix now matches train, but accuracy is only a little above what that mix gives by chance (about 0.39 for outcome).
   - The 8 frames carry little signal about how an exchange ends, so no full v2 run.
+- **16 frames instead of 8 (`--frames 16`, same 200 clips, prompt v2, $5.23).** `../bjj-coach` has all 16 frames per clip; pirata's 8 are a byte-identical subset, so only frame density changes.
+  - Tag F1 rose from 0.227 to 0.270, and starting position from 0.435 to 0.445.
+  - Outcome rose from 0.425 to 0.445 and credit from 0.495 to 0.500, both still below the constant baseline (0.465 and 0.545).
+  - Submissions caught fell from 5 of 20 to 3 of 20.
+  - **Doubling the frame rate (one frame about every 0.6 s) does not recover outcome.** Outcome stays a Phase 3/4 output, derived from the position timeline and the event detectors, not predicted per clip.
+- **Video re-acquisition (`ingest/fetch.py`, 8 Dec 2026).** YouTube answered the first anonymous request with "Sign in to confirm you're not a bot". Per pirata's recipe, downloads need a throwaway account's youtube.com cookies, in `~/.config/yt-dlp/youtube-cookies.txt` or `YTDLP_COOKIES`.
 - **Next on val (allowed, test stays sealed):**
   - Give the label definitions and train base rates for outcome and credit in the prompt.
   - Retrieve few-shot examples by tag similarity instead of using fixed examples.

@@ -21,6 +21,9 @@ DEFAULT_TAR = REPO.parent / "pirata" / "tmp" / "match_frames_trainval.tar"
 FRAME_DIR = REPO / "data" / "frames"
 # Of 16 evenly spaced frames per clip, pirata packed these 8.
 FRAME_INDICES = (0, 1, 4, 7, 10, 13, 14, 15)
+# All 16 frames per clip (pirata's 8 are a byte-identical subset), from ../bjj-coach.
+DENSE16_DIR = REPO.parent / "bjj-coach" / "data" / "video_sft" / "frames_500"
+FRAME_SETS = {8: (FRAME_DIR, FRAME_INDICES), 16: (DENSE16_DIR, tuple(range(16)))}
 FRAME_SIZE = (640, 360)
 
 OUTCOME_DEFS = """\
@@ -143,12 +146,14 @@ def ensure_frames(clip_ids: set[str], tar_path: Path = DEFAULT_TAR, frame_dir: P
     return {c for c in clip_ids if complete(c)}
 
 
-def clip_frames(clip: dict, frame_dir: Path = FRAME_DIR) -> list[tuple[str, bytes]]:
-    """(caption, webp bytes) for the clip's 8 frames, in order."""
+def clip_frames(clip: dict, n_frames: int = 8) -> list[tuple[str, bytes]]:
+    """(caption, webp bytes) for the clip's frames, in order. Frame i of 16 sits at i/15 of the clip."""
+    frame_dir, indices = FRAME_SETS[n_frames]
     dur = max(clip["end_seconds"] - clip["start_seconds"], 1)
     return [
-        (f"Frame {n} of 8 (t = {i / 15 * dur:.1f} s)", (frame_dir / clip["clip_id"] / f"frame_{i:02d}.webp").read_bytes())
-        for n, i in enumerate(FRAME_INDICES, 1)
+        (f"Frame {n} of {n_frames} (t = {i / 15 * dur:.1f} s)",
+         (frame_dir / clip["clip_id"] / f"frame_{i:02d}.webp").read_bytes())
+        for n, i in enumerate(indices, 1)
     ]
 
 
@@ -194,7 +199,7 @@ def build_schema(vocab: dict) -> dict:
 
 
 def build_system_prompt(vocab: dict, train: list[dict], n_examples: int = 10, seed: int = 0,
-                        outcome_prompt: str = "v1") -> str:
+                        outcome_prompt: str = "v1", n_frames: int = 8) -> str:
     outcome_defs = OUTCOME_DEFS if outcome_prompt == "v1" else outcome_defs_v2(train)
     kg = load_knowledge_graph()
     synonyms = {t["slug"]: t.get("synonyms", []) for t in kg["tags"]}
@@ -217,7 +222,7 @@ def build_system_prompt(vocab: dict, train: list[dict], n_examples: int = 10, se
     )
     top_tags = ", ".join(t for t, _ in vocab["tag_counts"].most_common(15))
 
-    return f"""You are an expert grappling analyst (BJJ, no-gi submission grappling and wrestling). You label short clips of match and training footage. Each clip is one exchange, usually 5 to 20 seconds long. You see 8 frames sampled in order from the start to the end of the clip, each with its time offset.
+    return f"""You are an expert grappling analyst (BJJ, no-gi submission grappling and wrestling). You label short clips of match and training footage. Each clip is one exchange, usually 5 to 20 seconds long. You see {n_frames} frames sampled in order from the start to the end of the clip, each with its time offset.
 
 The footage is mostly broadcast video: expect overlays, scoreboards, close-ups, referees, crowds and camera cuts. Focus on the two athletes. Label what the frames show; if something is uncertain, give your best single guess rather than hedging.
 
@@ -249,21 +254,31 @@ Examples of correct labels (from other clips):
 OUTCOME_PROMPTS = ("v1", "v2")
 
 
-def build_task(outcome_prompt: str = "v1") -> tuple[dict, str, dict]:
+def build_task(outcome_prompt: str = "v1", n_frames: int = 8) -> tuple[dict, str, dict]:
     """(vocab, system prompt, JSON schema), all from train."""
     if outcome_prompt not in OUTCOME_PROMPTS:
         raise ValueError(f"outcome_prompt must be one of {OUTCOME_PROMPTS}")
     train = load_gold("train")
     vocab = build_vocab(train)
-    return vocab, build_system_prompt(vocab, train, outcome_prompt=outcome_prompt), build_schema(vocab)
+    return vocab, build_system_prompt(vocab, train, outcome_prompt=outcome_prompt, n_frames=n_frames), build_schema(vocab)
 
 
-def select_clips(limit: int | None, tar_path: Path = DEFAULT_TAR) -> tuple[list[dict], int]:
-    """Val clips that have frames (first `limit` if given), plus the val total."""
+def select_clips(limit: int | None, tar_path: Path = DEFAULT_TAR, n_frames: int = 8) -> tuple[list[dict], int]:
+    """Val clips that have frames (first `limit` if given), plus the val total.
+
+    The clip set is always the one with pirata's 8 frames, so runs with more
+    frames cover the same clips; a clip missing its denser frames is an error.
+    """
     val = load_val_clips()
     have = ensure_frames({c["clip_id"] for c in val}, tar_path)
     clips = [c for c in val if c["clip_id"] in have]
-    return (clips[:limit] if limit else clips), len(val)
+    clips = clips[:limit] if limit else clips
+    frame_dir, indices = FRAME_SETS[n_frames]
+    lacking = [c["clip_id"] for c in clips
+               if not all((frame_dir / c["clip_id"] / f"frame_{i:02d}.webp").is_file() for i in indices)]
+    if lacking:
+        raise SystemExit(f"{len(lacking)} clips lack {n_frames} frames in {frame_dir}, e.g. {lacking[0]}")
+    return clips, len(val)
 
 
 def done_ids(preds_path: Path) -> set[str]:

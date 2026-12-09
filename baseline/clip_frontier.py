@@ -33,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from baseline.clip_task import (
     DEFAULT_TAR,
     FRAME_INDICES,
+    FRAME_SETS,
     FRAME_SIZE,
     REPO,
     build_task,
@@ -46,9 +47,9 @@ from baseline.clip_task import (
 PRICES = {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20}
 
 
-def user_content(clip: dict, conditioned: bool) -> list[dict]:
+def user_content(clip: dict, conditioned: bool, n_frames: int = 8) -> list[dict]:
     blocks: list[dict] = []
-    for caption, data in clip_frames(clip):
+    for caption, data in clip_frames(clip, n_frames):
         blocks.append({"type": "text", "text": caption})
         blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/webp",
                                                    "data": base64.b64encode(data).decode()}})
@@ -95,7 +96,7 @@ def predict(client, clip: dict, args, system: str, schema: dict):
         thinking={"type": "adaptive"},
         output_config={"effort": args.effort, "format": {"type": "json_schema", "schema": schema}},
         system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral", "ttl": "1h"}}],
-        messages=[{"role": "user", "content": user_content(clip, args.conditioned)}],
+        messages=[{"role": "user", "content": user_content(clip, args.conditioned, args.frames)}],
     ) as stream:
         return stream.get_final_message()
 
@@ -105,6 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--conditioned", action="store_true", help="add athlete names and event to the prompt")
+    ap.add_argument("--frames", type=int, choices=[8, 16], default=8,
+                    help="frames per clip: pirata's 8, or all 16 (a superset) from ../bjj-coach")
     ap.add_argument("--outcome-prompt", choices=["v1", "v2"], default="v1",
                     help="v2 states how the outcome/credit labels were made, with train base rates")
     ap.add_argument("--limit", type=int, help="predict only the first N val clips (smoke test)")
@@ -115,26 +118,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the system prompt; no API call")
     args = ap.parse_args(argv)
 
-    vocab, system, schema = build_task(args.outcome_prompt)
-    clips, n_val = select_clips(args.limit, args.frames_tar)
+    vocab, system, schema = build_task(args.outcome_prompt, args.frames)
+    clips, n_val = select_clips(args.limit, args.frames_tar, args.frames)
     print(f"{len(clips)} clips selected ({n_val} in val)", file=sys.stderr)
 
     if args.dry_run:
         print(system)
-        img_tokens = FRAME_SIZE[0] * FRAME_SIZE[1] / 750 * len(FRAME_INDICES)
+        img_tokens = FRAME_SIZE[0] * FRAME_SIZE[1] / 750 * args.frames
         print(f"\n--- system prompt ~{len(system) / 4:.0f} tokens (chars/4); images ~{img_tokens:.0f} tokens per clip;"
               f" {len(clips)} clips; schema has {len(vocab['tags'])} tags", file=sys.stderr)
         return 0
 
     import anthropic
 
-    name = args.run_name or f"{args.model}_{args.effort}" + ("_cond" if args.conditioned else "") + ("" if args.outcome_prompt == "v1" else f"_out{args.outcome_prompt}")
+    name = args.run_name or (
+        f"{args.model}_{args.effort}" + ("_cond" if args.conditioned else "")
+        + ("" if args.outcome_prompt == "v1" else f"_out{args.outcome_prompt}")
+        + ("" if args.frames == 8 else f"_f{args.frames}"))
     out_dir = REPO / "out" / "baseline" / name
     out_dir.mkdir(parents=True, exist_ok=True)
     rec = Recorder(out_dir)
     (out_dir / "config.json").write_text(json.dumps({
         "backend": "anthropic", "model": args.model, "effort": args.effort, "conditioned": args.conditioned, "outcome_prompt": args.outcome_prompt,
-        "frames": f"{len(FRAME_INDICES)} x {FRAME_SIZE[0]}x{FRAME_SIZE[1]} webp, indices {FRAME_INDICES}",
+        "frames": f"{args.frames} x {FRAME_SIZE[0]}x{FRAME_SIZE[1]} webp, indices {FRAME_SETS[args.frames][1]}",
         "system_prompt": system, "schema": schema,
     }, indent=2), encoding="utf-8")
 
