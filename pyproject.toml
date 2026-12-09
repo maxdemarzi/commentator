@@ -12,6 +12,8 @@ dependencies = [
     "pillow>=13.0.0",
     "jsonschema>=4.26.0",
     "runpod>=2.4.1",
+    "yt-dlp[default]>=2026.12.6",
+    "bgutil-ytdlp-pot-provider>=2.0.2",
 ]
 
 [dependency-groups]

@@ -55,7 +55,9 @@ def cookies_path() -> Path | None:
 
 
 def download(yid: str, out_dir: Path, archive: Path, cookies: Path | None) -> tuple[str, str]:
-    cmd = ["yt-dlp", "--js-runtimes", "node", "-f", FORMAT, "--merge-output-format", "mp4",
+    # The project's own yt-dlp (pinned in uv.lock with yt-dlp-ejs and the bgutil
+    # plugin, which talks to the bgutil-provider container on 127.0.0.1:4416).
+    cmd = [sys.executable, "-m", "yt_dlp", "--js-runtimes", "node", "-f", FORMAT, "--merge-output-format", "mp4",
            "--write-info-json", "--no-playlist", "--no-warnings", "--no-progress",
            "--download-archive", str(archive), "-o", str(out_dir / "%(id)s.%(ext)s")]
     if cookies:
