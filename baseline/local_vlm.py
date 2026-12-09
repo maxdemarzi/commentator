@@ -99,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base-url", default="http://localhost:11434", help="server root (Ollama default)")
     ap.add_argument("--model", default=OLLAMA_MODEL)
     ap.add_argument("--conditioned", action="store_true", help="add athlete names and event to the prompt")
+    ap.add_argument("--outcome-prompt", choices=["v1", "v2"], default="v1",
+                    help="v2 states how the outcome/credit labels were made, with train base rates")
     ap.add_argument("--limit", type=int, help="predict only the first N val clips (smoke test)")
     ap.add_argument("--concurrency", type=int, default=1, help="parallel requests (raise for vLLM)")
     ap.add_argument("--temperature", type=float, default=0.0)
@@ -117,16 +119,16 @@ def main(argv: list[str] | None = None) -> int:
         make_ollama_model()
         return 0
 
-    vocab, system, schema = build_task()
+    vocab, system, schema = build_task(args.outcome_prompt)
     clips, n_val = select_clips(args.limit, args.frames_tar)
 
-    name = args.run_name or re.sub(r"[^A-Za-z0-9._-]+", "_", args.model) + ("_cond" if args.conditioned else "")
+    name = args.run_name or re.sub(r"[^A-Za-z0-9._-]+", "_", args.model) + ("_cond" if args.conditioned else "") + ("" if args.outcome_prompt == "v1" else f"_out{args.outcome_prompt}")
     out_dir = REPO / "out" / "baseline" / name
     out_dir.mkdir(parents=True, exist_ok=True)
     preds_path, errors_path, timing_path = (out_dir / f for f in ("preds_val.jsonl", "errors.jsonl", "timing.jsonl"))
     (out_dir / "config.json").write_text(json.dumps({
         "backend": "openai-compatible", "base_url": args.base_url, "model": args.model,
-        "conditioned": args.conditioned, "temperature": args.temperature, "max_tokens": args.max_tokens,
+        "conditioned": args.conditioned, "outcome_prompt": args.outcome_prompt, "temperature": args.temperature, "max_tokens": args.max_tokens,
         "frames": f"{len(FRAME_INDICES)} frames per clip, sent as {args.image_format.upper()}", "system_prompt": system, "schema": schema,
     }, indent=2), encoding="utf-8")
 

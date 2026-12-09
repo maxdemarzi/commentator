@@ -149,6 +149,10 @@ Pirata tested only a fine-tuned 7B model. The open question is how much a fronti
 
 - **Claude is the only model to move tags and starting position clearly.** Its tag F1 is above Run 1's. Both Qwen models collapse toward a template: credit "ATTACKER" for nearly every clip and armbar everywhere. The 8B model also over-predicts mount.
 - **Outcome and credit fail for every model, and Claude scores worst.** The labels don't measure what Claude reads off the frames. Claude predicts STALLED 219 times (gold: 11) and NEITHER 422 times (gold: 41). It sees an exchange that hasn't resolved by the last frame, while pirata's notes describe how the clip's moment ended. It also predicts SUBMITTED for only 29 of 95 submissions, since a tap often falls outside the 8 sampled frames.
+- **Outcome prompt v2 (`--outcome-prompt v2`, first 200 val clips, $3.19).** v2 states how pirata's labels were made: from the note, on the focus technique, with DEFENDED -> COUNTER, plus train base rates. Same 200 clips:
+  - Outcome rose from 0.310 to 0.425 and credit from 0.275 to 0.495. The constant baseline is 0.465 and 0.545.
+  - The predicted mix now matches train, but accuracy is only a little above what that mix gives by chance (about 0.39 for outcome).
+  - The 8 frames carry little signal about how an exchange ends, so no full v2 run.
 - **Next on val (allowed, test stays sealed):**
   - Give the label definitions and train base rates for outcome and credit in the prompt.
   - Retrieve few-shot examples by tag similarity instead of using fixed examples.

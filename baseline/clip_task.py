@@ -46,6 +46,55 @@ clips are never SUBMITTED. What matters is who is ahead when the clip stops, not
 what happened halfway through."""
 
 
+def outcome_defs_v2(train: list[dict]) -> str:
+    """Outcome/credit instructions that state how the gold labels were made.
+
+    Pirata's labels come from an LLM reading the commentator's note, not from
+    the frames. v1 left two of its conventions implicit, and on val Claude
+    answered a different question (STALLED/NEITHER far above their rates).
+    Base rates and the outcome->credit pairing are computed from train only.
+    """
+    n = len(train)
+    out = collections.Counter(c["outcome"] for c in train)
+    pair = collections.Counter((c["outcome"], c["credit"]) for c in train)
+    rates = ", ".join(f"{k} {100 * v / n:.0f}%" for k, v in out.most_common())
+
+    def usual(o):
+        cred, k = max(((c, pair[(o, c)]) for c in ("ATTACKER", "COUNTER", "NEITHER")), key=lambda x: x[1])
+        return f"{o} -> {cred} ({100 * k / out[o]:.0f}%)"
+
+    pairs = "; ".join(usual(o) for o, _ in out.most_common())
+    return f"""How these two labels were made: a commentator cut each clip around ONE notable technique
+(the focus technique, usually the first tag) and wrote a note on it. The labels record what
+that note says the technique achieved, judged from the point of view of the player who
+attempted it ("the attacker"). Label the same thing: the result of the focus technique.
+
+The result often lands at or just after the last frame, or is only partly visible. Then
+give the most likely result of the attempt, given that the clip was chosen because
+something happened. Do not label an exchange STALLED or UNCLEAR just because it has not
+visibly finished by frame 8.
+
+outcome is exactly one of:
+  SUBMITTED  the submission was completed: the opponent tapped or the match ended by submission
+  ADVANCED   no submission, but the attacker got a better position, a takedown, a sweep,
+             a pass, a back take, or scored (including "finishing" a takedown or pass)
+  DEFENDED   the opponent stopped, escaped or slipped it; the attacker gained nothing
+  REVERSED   it was stopped AND the opponent ended up better off
+  STALLED    genuinely nothing changed for either player (rare)
+  UNCLEAR    you truly cannot guess how it went (rare)
+
+credit is who came out ahead in that exchange:
+  ATTACKER   the attacker (any successful attempt)
+  COUNTER    the opponent, including by successfully defending or escaping it
+  NEITHER    no one (only for STALLED or UNCLEAR)
+
+In the labelled data, credit almost always follows outcome: {pairs}.
+How often each outcome occurs: {rates}.
+
+Wrestling clips are never SUBMITTED. What matters is who is ahead when the exchange
+ends, not what happened halfway through."""
+
+
 # ------------------------------------------------------------------ clips
 
 
@@ -144,7 +193,9 @@ def build_schema(vocab: dict) -> dict:
     }
 
 
-def build_system_prompt(vocab: dict, train: list[dict], n_examples: int = 10, seed: int = 0) -> str:
+def build_system_prompt(vocab: dict, train: list[dict], n_examples: int = 10, seed: int = 0,
+                        outcome_prompt: str = "v1") -> str:
+    outcome_defs = OUTCOME_DEFS if outcome_prompt == "v1" else outcome_defs_v2(train)
     kg = load_knowledge_graph()
     synonyms = {t["slug"]: t.get("synonyms", []) for t in kg["tags"]}
     category = {t["slug"]: t.get("category", "") for t in kg["tags"]}
@@ -185,7 +236,7 @@ technique and any position or technique that is central to it. Do not list every
 {tag_lines}
   Most common tags: {top_tags}
 
-{OUTCOME_DEFS}
+{outcome_defs}
 
 note: one to three sentences of technical play-by-play, about 200 characters, in the present tense.
 Refer to the athletes as "the attacker" and "the defender", not by name or appearance. Name the
@@ -195,11 +246,16 @@ Examples of correct labels (from other clips):
 {ex_lines}"""
 
 
-def build_task() -> tuple[dict, str, dict]:
+OUTCOME_PROMPTS = ("v1", "v2")
+
+
+def build_task(outcome_prompt: str = "v1") -> tuple[dict, str, dict]:
     """(vocab, system prompt, JSON schema), all from train."""
+    if outcome_prompt not in OUTCOME_PROMPTS:
+        raise ValueError(f"outcome_prompt must be one of {OUTCOME_PROMPTS}")
     train = load_gold("train")
     vocab = build_vocab(train)
-    return vocab, build_system_prompt(vocab, train), build_schema(vocab)
+    return vocab, build_system_prompt(vocab, train, outcome_prompt=outcome_prompt), build_schema(vocab)
 
 
 def select_clips(limit: int | None, tar_path: Path = DEFAULT_TAR) -> tuple[list[dict], int]:
