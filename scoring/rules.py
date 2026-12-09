@@ -117,7 +117,9 @@ _EVENT_PATTERNS = (
     ("ebi", "sub_only"), ("eddie bravo invitational", "sub_only"),
     ("fight pass invitational", "sub_only"), ("ufc bjj", "sub_only"),
     ("craig jones invitational", "sub_only"), ("cji", "sub_only"),
+    ("wno", "sub_only"), ("who's number one", "sub_only"), ("polaris", "sub_only"),
     ("ibjjf", "ibjjf"), ("pan am", "ibjjf"), ("pans", "ibjjf"),
+    ("pan championship", "ibjjf"), ("pan no-gi", "ibjjf"), ("no-gi pan", "ibjjf"),
     ("mundial", "ibjjf"), ("world championship", "ibjjf"),
     ("brasileiro", "ibjjf"), ("european", "ibjjf"), ("no-gi worlds", "ibjjf"),
 )
@@ -125,7 +127,7 @@ _EVENT_PATTERNS = (
 
 def ruleset_for_event(event_name: str | None, *, final: bool = False) -> Ruleset | None:
     """Pick a ruleset from an event name, or None when it isn't recognised."""
-    if not event_name:
+    if not isinstance(event_name, str) or not event_name:  # None, NaN from pandas, ""
         return None
     name = event_name.lower()
     for pattern, ruleset in _EVENT_PATTERNS:

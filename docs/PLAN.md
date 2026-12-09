@@ -114,6 +114,18 @@ The clip-level problem is far from solved. A 7B VLM trained for half an epoch ge
   - **Commentary:** factual errors per minute, plus a human readability rating.
   - Every metric is reported with video-level bootstrap confidence intervals and the constant baseline beside it.
 
+**Progress (8 Dec 2026):**
+- **Matches chosen.** `eval/dense_set.py` picks them deterministically from metadata only. The dev list is `eval/dense_set.json`: 2 ADCC, 4 sub-only (WNO, Polaris), 3 IBJJF no-gi and 1 wrestling match, each 5–20 min.
+  - Many pirata videos are whole event streams, so the rule takes single-match videos: athlete names known, at least 5 pirata clips, at most 30 min of clip span, one per source group.
+  - The 5 test matches were drawn once by the same rule into `data/pirata/sealed/dense_test.json`. Only their sha256 is tracked.
+  - **Gap:** no gi match. Val's gi footage is unnamed event streams, so gi gets measured only through the clip-level metrics.
+- **Metrics built.** `eval/dense.py` covers position accuracy, macro-F1, holder accuracy, segment edit score, event precision and recall within ±2 s, and final score and winner. All come with match-level bootstrap CIs and a train-derived constant baseline: all `standing`, no events.
+- **Anchors written.** `eval/dense_anchors.py` writes each dev match's pirata notes, tags, mapped core positions and suggested events to `data/dense/anchors/`. These are the labeller's starting points.
+- **Still to do:**
+  - Download the 10 dev matches. Blocked: see 0.3.
+  - Have an LLM propose segments between anchors.
+  - Choose the labelling tool, CVAT or Label Studio, and check that it can export to timeline.v1.
+
 ### 0.5 Repo scaffolding
 - Python 3.11+ with `uv`, plus `ffmpeg`.
 - Folders: `ingest/`, `baseline/`, `perception/`, `positions/`, `events/`, `scoring/`, `narration/`, `eval/`, `schemas/`, `data/` (git-ignored).

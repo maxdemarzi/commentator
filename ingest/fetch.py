@@ -98,7 +98,10 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = VIDEO_DIR / args.split
     out_dir.mkdir(parents=True, exist_ok=True)
     archive, manifest, failures = (out_dir / f for f in ("archive.txt", "manifest.jsonl", "failures.jsonl"))
-    gone = {json.loads(l)["youtube_id"] for l in failures.open(encoding="utf-8")} if failures.exists() else set()
+    gone = set()
+    if failures.exists():  # skip only videos that are gone for good; retry errors
+        rows = [json.loads(l) for l in failures.open(encoding="utf-8")]
+        gone = {r["youtube_id"] for r in rows if r["status"] == "gone"}
     cookies = cookies_path()
 
     order = video_order(args.split, args.first_clips)

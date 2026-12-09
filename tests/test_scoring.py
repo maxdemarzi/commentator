@@ -161,6 +161,11 @@ def test_bad_events_rejected():
     ("IBJJF Pan Ams 2023", "ibjjf"),
     ("No-Gi Worlds", "ibjjf"),
     ("EBI 22", "sub_only"),
+    ("Tezos WNO 20: Night Of Champions", "sub_only"),
+    ("POLARIS 31", "sub_only"),
+    ("No-Gi Pan Championship", "ibjjf"),
+    ("Pan No-Gi 2024", "ibjjf"),
+    ("Japan Open", None),
     ("Some Local Open", None),
     (None, None),
 ])

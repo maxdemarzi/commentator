@@ -1,0 +1,143 @@
+{
+  "rules": {
+    "min_clips": 5,
+    "max_span_min": 30,
+    "bjj_footage": [
+      "gi",
+      "nogi-competition"
+    ],
+    "ruleset_order": [
+      "adcc",
+      "sub_only",
+      "ibjjf",
+      "unknown"
+    ]
+  },
+  "dev": [
+    {
+      "youtube_id": "0odnU_ECZGY",
+      "event": "ADCC South American Trials 2",
+      "ruleset": "adcc",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Andre Porfirio",
+        "Achilles Rocha"
+      ],
+      "pirata_clips": 13,
+      "clip_span_min": 10.1
+    },
+    {
+      "youtube_id": "3DZsBuR4En0",
+      "event": "Tezos WNO 20: Night Of Champions",
+      "ruleset": "sub_only",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Diogo Reis",
+        "Keith Krikorian"
+      ],
+      "pirata_clips": 19,
+      "clip_span_min": 14.2
+    },
+    {
+      "youtube_id": "HJaHI9pUZX4",
+      "event": "2026 IBJJF Absolute No-Gi Grand Prix",
+      "ruleset": "ibjjf",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Javier Barter",
+        "Nick Hartman"
+      ],
+      "pirata_clips": 6,
+      "clip_span_min": 6.0
+    },
+    {
+      "youtube_id": "f4XwLqDkxdI",
+      "event": "ADCC World Championship",
+      "ruleset": "adcc",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Dorian Olivarez",
+        "Gairbeg Ibragimov"
+      ],
+      "pirata_clips": 12,
+      "clip_span_min": 8.2
+    },
+    {
+      "youtube_id": "MDO-DPhtfng",
+      "event": "POLARIS 31",
+      "ruleset": "sub_only",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Helena Crevar",
+        "Anabel Lopez Beard"
+      ],
+      "pirata_clips": 13,
+      "clip_span_min": 16.6
+    },
+    {
+      "youtube_id": "MLICwdfjiPk",
+      "event": "No-Gi Pan Championship",
+      "ruleset": "ibjjf",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Cole Abate",
+        "Gianni Grippo"
+      ],
+      "pirata_clips": 6,
+      "clip_span_min": 9.2
+    },
+    {
+      "youtube_id": "ZVVo-nlv6o0",
+      "event": "WNO 25",
+      "ruleset": "sub_only",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Daniel Sathler",
+        "Fabyury Khrysthyan"
+      ],
+      "pirata_clips": 12,
+      "clip_span_min": 19.2
+    },
+    {
+      "youtube_id": "8C2QwqzY0zg",
+      "event": "IBJJF Absolute No-Gi Grand Prix Final",
+      "ruleset": "ibjjf",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Giancarlo Bodoni",
+        "Kaynan Duarte"
+      ],
+      "pirata_clips": 5,
+      "clip_span_min": 5.4
+    },
+    {
+      "youtube_id": "BuhStjXBwPc",
+      "event": "WNO 26: Pato vs Krikorian",
+      "ruleset": "sub_only",
+      "footage": "nogi-competition",
+      "athletes": [
+        "Jay Rodriguez",
+        "Ronaldo Junior"
+      ],
+      "pirata_clips": 8,
+      "clip_span_min": 15.4
+    },
+    {
+      "youtube_id": "LykPE0edccU",
+      "event": "B1G Wrestling",
+      "ruleset": null,
+      "footage": "wrestling",
+      "athletes": [
+        "Kollin Moore",
+        "Jordan Pagano"
+      ],
+      "pirata_clips": 9,
+      "clip_span_min": 8.5
+    }
+  ],
+  "test": {
+    "count": 5,
+    "sha256_sorted_ids": "fd814fdfa5e436a3172a3202de0654732c07dedea9972fa565bf0b84e09c6975",
+    "list": "data/pirata/sealed/dense_test.json"
+  }
+}
