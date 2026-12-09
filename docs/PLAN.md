@@ -121,10 +121,14 @@ The clip-level problem is far from solved. A 7B VLM trained for half an epoch ge
   - **Gap:** no gi match. Val's gi footage is unnamed event streams, so gi gets measured only through the clip-level metrics.
 - **Metrics built.** `eval/dense.py` covers position accuracy, macro-F1, holder accuracy, segment edit score, event precision and recall within ±2 s, and final score and winner. All come with match-level bootstrap CIs and a train-derived constant baseline: all `standing`, no events.
 - **Anchors written.** `eval/dense_anchors.py` writes each dev match's pirata notes, tags, mapped core positions and suggested events to `data/dense/anchors/`. These are the labeller's starting points.
+- **Videos downloaded (9 Dec).** `ingest/fetch.py` got 96 of 99 val videos (20 GB), including all 10 dev matches. It uses cookies, the bgutil PO-token container, and the project's pinned yt-dlp. One video is gone (copyright claim) and two are unavailable.
+- **Drafts proposed (9 Dec).** `eval/dense_propose.py` sends 1 fps frames in 60 s windows to Claude Opus 5.5 (medium effort), with the overlapping pirata notes and the previous window's end state.
+  - All 10 dev matches have valid timeline.v1 drafts in `data/dense/proposals/`: 55–110 segments and 7–46 events each, for $14.5 in total.
+  - The draft's position near the start of each pirata clip matches the anchor's mapped position for 74 of 103 anchors. Most misses are pirata's coarse text heuristic, e.g. a rear body lock mapped to `standing`.
+  - These are drafts. Because they come from Claude and pirata, a Claude-based pipeline must not be scored on them before a human has corrected them.
 - **Still to do:**
-  - Download the 10 dev matches. Blocked: see 0.3.
-  - Have an LLM propose segments between anchors.
-  - Choose the labelling tool, CVAT or Label Studio, and check that it can export to timeline.v1.
+  - Choose the labelling tool, CVAT or Label Studio, and check that it can import the drafts and export to timeline.v1.
+  - Correct the 10 drafts.
 
 ### 0.5 Repo scaffolding
 - Python 3.11+ with `uv`, plus `ffmpeg`.
