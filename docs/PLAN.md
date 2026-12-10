@@ -126,9 +126,18 @@ The clip-level problem is far from solved. A 7B VLM trained for half an epoch ge
   - All 10 dev matches have valid timeline.v1 drafts in `data/dense/proposals/`: 55–110 segments and 7–46 events each, for $14.5 in total.
   - The draft's position near the start of each pirata clip matches the anchor's mapped position for 74 of 103 anchors. Most misses are pirata's coarse text heuristic, e.g. a rear body lock mapped to `standing`.
   - These are drafts. Because they come from Claude and pirata, a Claude-based pipeline must not be scored on them before a human has corrected them.
-- **Still to do:**
-  - Choose the labelling tool, CVAT or Label Studio, and check that it can import the drafts and export to timeline.v1.
-  - Correct the 10 drafts.
+- **Labelling tool: ELAN (9 Dec).** We chose ELAN, a free desktop annotator from the MPI, over CVAT and Label Studio.
+  - **Why not the others:** CVAT labels boxes frame by frame and has no native start/end segments. Label Studio's TimelineLabels has no documented way to attach a holder or fine label to each segment.
+  - **What ELAN gives us:** aligned tiers under the video, a drop-down vocabulary per tier, and an open XML format.
+  - **Converter:** `timeline/elan.py` moves files between the two formats. Export turns drafts into `data/dense/elan/*.eaf`; it never overwrites a corrected file. Import turns those files back into checked timeline.v1 in `data/dense/gold/`.
+  - **Tiers:**
+    - `position` holds values like "half_guard B".
+    - `fine` holds the pirata slug.
+    - `events` holds values like "sweep A".
+    - `event_detail` holds the technique slug.
+    - `athletes`, `check` (low-confidence draft labels) and `pirata` (the clip notes) are read-only hints.
+  - **Round-trip:** lossless on all 10 drafts.
+- **Still to do:** correct the 10 drafts in ELAN, then import them as gold.
 
 ### 0.5 Repo scaffolding
 - Python 3.11+ with `uv`, plus `ffmpeg`.
